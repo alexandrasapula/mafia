@@ -3,11 +3,3 @@ __pycache__/
 .env
 .venv/
 *.sqlite3
-apps/accounts/admin.py
-apps/accounts/tests.py
-apps/core/admin.py
-apps/core/tests.py
-apps/game/admin.py
-apps/game/tests.py
-apps/lobby/admin.py
-apps/lobby/tests.py
