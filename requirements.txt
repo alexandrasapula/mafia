@@ -1,0 +1,16 @@
+django>=5.0
+channels>=4
+channels-redis
+uvicorn[standard]
+psycopg[binary]>=3
+celery[redis]>=5.3
+redis
+django-environ
+whitenoise
+django-htmx
+pytest
+pytest-django
+pytest-asyncio
+factory-boy
+ruff
+pre-commit

@@ -1,0 +1,32 @@
+[project]
+name = "mafia"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "django>=5.0",
+    "channels>=4.0",
+    "channels-redis>=4.2",
+    "uvicorn[standard]>=0.30",
+    "psycopg[binary]>=3.1",
+    "celery[redis]>=5.3",
+    "redis>=5.0",
+    "django-environ>=0.11",
+    "whitenoise>=6.6",
+    "django-htmx>=1.17",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-django>=4.8",
+    "pytest-asyncio>=0.23",
+    "factory-boy>=3.3",
+    "ruff>=0.8",
+    "pre-commit>=3.7",
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
