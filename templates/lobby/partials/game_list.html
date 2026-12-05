@@ -1,0 +1,16 @@
+<div id="game-list"
+     hx-get="{% url 'lobby:list' %}"
+     hx-trigger="every 5s"
+     hx-swap="outerHTML">
+  {% if games %}
+    <ul>
+      {% for game in games %}
+        <li>
+          Room {{ game.code }} · Host: {{ game.host.label }} · Players: {{ game.n }}/12
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No open rooms yet</p>
+  {% endif %}
+</div>
