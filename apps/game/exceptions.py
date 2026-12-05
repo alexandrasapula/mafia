@@ -3,7 +3,7 @@ class GameError(Exception):
     message: str = "Game error"
 
 
-class GmaeNotFound(GameError):
+class GameNotFound(GameError):
     code = "game_not_found"
     message = "Game with this code not found"
 

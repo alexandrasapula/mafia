@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 from .enums import Phase, Team, Role, ActionKind, ChatChannel, EventKind
+from django.utils import timezone
 
 
 class Game(models.Model):
@@ -25,6 +26,7 @@ class Player(models.Model):
     role = models.CharField(max_length=20, choices=Role.choices, null=True, blank=True)
     is_alive = models.BooleanField(default=True)
     seat = models.PositiveSmallIntegerField()
+    joined_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
         constraints = [

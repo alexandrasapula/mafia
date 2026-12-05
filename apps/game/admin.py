@@ -2,7 +2,7 @@ from django.contrib import admin
 from .models import Game, Player, NightAction, Vote, ChatMessage, GameEvent
 
 
-@admin.reqistr(Game)
+@admin.register(Game)
 class GameAdmin(admin.ModelAdmin):
     list_display = ("code", "host", "phase", "day_number", "phase_version", "winner", "created_at")
     list_filter = ("phase",)
