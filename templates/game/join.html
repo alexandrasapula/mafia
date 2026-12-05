@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Join the room {{ game.code }}</h1>
+  <form method="post" action="/game/{{ game.code }}/join/">
+    {% csrf_token %}
+    <button type="submit">Join the room</button>
+  </form>
+{% endblock %}
