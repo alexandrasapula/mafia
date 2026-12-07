@@ -175,3 +175,10 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+GAME_DURATIONS = {
+    "night": env.int("GAME_NIGHT_SECONDS", default=45),
+    "day_discussion": env.int("GAME_DISCUSSION_SECONDS", default=100),
+    "day_voting": env.int("GAME_VOTING_SECONDS", default=45),
+}
