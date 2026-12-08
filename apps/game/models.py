@@ -27,6 +27,8 @@ class Player(models.Model):
     is_alive = models.BooleanField(default=True)
     seat = models.PositiveSmallIntegerField()
     joined_at = models.DateTimeField(default=timezone.now)
+    died_on_day = models.PositiveSmallIntegerField(null=True, blank=True)
+    death_cause = models.CharField(max_length=20, blank=True, default="")
 
     class Meta:
         constraints = [
@@ -52,7 +54,7 @@ class Vote(models.Model):
     game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name="votes")
     day_number = models.PositiveSmallIntegerField()
     voter = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="votes_cast")
-    target = models.ForeignKey(Player, null=True, on_delete=models.CASCADE, related_name="votes_received")
+    target = models.ForeignKey(Player, null=True, on_delete=models.CASCADE, blank=True, related_name="votes_received")
 
     class Meta:
         constraints = [

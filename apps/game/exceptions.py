@@ -66,3 +66,8 @@ class ChatForbidden(GameError):
 class RateLimited(GameError):
     code = "rate_limited"
     message = "Too ofet. Wait a little"
+
+
+class NoNightAction(GameError):
+    code = "no_night_action"
+    message = "Your role dont have night action" 
