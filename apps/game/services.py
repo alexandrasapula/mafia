@@ -9,6 +9,7 @@ from . import rules
 from django.utils import timezone
 from datetime import timedelta
 from collections import Counter
+from .realtime import notify_state_changed
 
 
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUWXYZ23456789"
@@ -38,11 +39,6 @@ def create_game(*, host: User) -> Game:
             raise RuntimeError("Sorry, cannot generate uniqe code")
         Player.objects.create(game=game, user=host, seat=1)
     return game
-
-
-def notify_state_changed(code: str) -> None:
-    # TODO
-    pass
 
 
 def join_game(*, code:str, user: User) -> Player:
