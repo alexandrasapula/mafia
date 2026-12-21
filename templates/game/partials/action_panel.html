@@ -1,0 +1,45 @@
+<div id="action-panel" hx-swap-oob="true">
+  {% if view.phase == "lobby" %}
+    {% if view.me.user_id == view.game.host_id %}
+      <form ws-send>
+        <input type="hidden" name="action" value="start">
+        <button type="submit" {% if view.players|length < 5 %}disabled{% endif %}>Start</button>
+      </form>
+    {% endif %}
+
+  {% elif view.phase == "night" %}
+    {% if view.can_act %}
+      {% for t in view.targets %}
+        <form ws-send>
+          <input type="hidden" name="action" value="night_action">
+          <input type="hidden" name="target" value="{{ t.id }}">
+          <button type="submit">{{ t.label }}</button>
+        </form>
+      {% endfor %}
+    {% elif not view.me.is_alive or view.me.role == "civilian" %}
+      <p>You just watch</p>
+    {% else %}
+      <p>You made the choice</p>
+    {% endif %}
+
+  {% elif view.phase == "day_voting" %}
+    {% if view.can_act %}
+      {% for t in view.targets %}
+        <form ws-send>
+          <input type="hidden" name="action" value="vote">
+          <input type="hidden" name="target" value="{{ t.id }}">
+          <button type="submit">{{ t.label }}</button>
+        </form>
+      {% endfor %}
+      <form ws-send>
+        <input type="hidden" name="action" value="vote">
+        <input type="hidden" name="target" value="">
+        <button type="submit">Abstain</button>
+      </form>
+    {% elif not view.me.is_alive %}
+      <p>You just watch</p>
+    {% else %}
+      <p>Your vote is accept</p>
+    {% endif %}
+  {% endif %}
+</div>

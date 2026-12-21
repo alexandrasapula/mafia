@@ -1,0 +1,7 @@
+<div hx-swap-oob="beforeend:#chat-log">
+  <p>
+    <small>{{ message.created_at|time:"H:i" }} · {{ message.get_channel_display }}</small>
+    <b>{% if message.author %}{{ message.author.user.label }}{% else %}System{% endif %}:</b>
+    {{ message.text }}
+  </p>
+</div>

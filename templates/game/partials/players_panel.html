@@ -1,0 +1,13 @@
+<div id="players-panel" hx-swap-oob="true">
+  <ul>
+    {% for p in view.players %}
+      <li>
+        {% if p.is_alive %}✔ {{ p.label }}{% else %}✖ <s>{{ p.label }}</s>{% endif %}
+        {% if p.role %}
+          — {% if p.role == "mafia" %}Mafia{% elif p.role == "doctor" %}Doctor{% elif p.role == "commissar" %}Commisar{% else %}Civilians{% endif %}
+        {% endif %}
+        {% for m in view.mafia_mates %}{% if m.id == p.id %}(союзник){% endif %}{% endfor %}
+      </li>
+    {% endfor %}
+  </ul>
+</div>

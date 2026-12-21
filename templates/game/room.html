@@ -1,5 +1,43 @@
 {% extends "base.html" %}
 
+{% block title %}Room {{ game.code }}{% endblock %}
+
 {% block content %}
+<div hx-ext="ws" ws-connect="/ws/game/{{ game.code }}/">
   <h1>Room {{ game.code }}</h1>
+
+  <div id="toast"></div>
+
+  <div id="phase-panel"></div>
+  <div id="players-panel"></div>
+  <div id="action-panel"></div>
+  <div id="event-log"></div>
+
+  <div id="chat-log"></div>
+  <form id="chat-form" ws-send hx-on::ws-after-send="this.reset()">
+    <input type="hidden" name="action" value="chat">
+    <select name="channel">
+      <option value="public">Public</option>
+      <option value="mafia">Mafia</option>
+      <option value="dead">Dead</option>
+    </select>
+    <input type="text" name="text" maxlength="300" autocomplete="off">
+    <button type="submit">Send</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.body.addEventListener("htmx:wsClose", function (e) {
+    var code = e.detail.event && e.detail.event.code;
+    if (code === 4401) {
+      window.location.href = "{% url 'login' %}";
+    } else if (code === 4403) {
+      window.location.href = "{% url 'game:room' game.code %}";
+    } else if (code === 4404) {
+      window.location.href = "{% url 'lobby:list' %}";
+    }
+  });
+</script>
 {% endblock %}

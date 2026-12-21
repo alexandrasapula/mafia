@@ -1,0 +1,27 @@
+<div id="event-log" hx-swap-oob="true">
+  <ul>
+    {% for e in view.events %}
+      <li>
+        {% if e.kind == "player_joined" %}
+          Player №{{ e.payload.seat }} enter the room
+        {% elif e.kind == "game_started" %}
+          The game is start
+        {% elif e.kind == "night_result" %}
+          {% if e.payload.killed_player_id %}
+            Killed in night {% for p in view.players %}{% if p.id == e.payload.killed_player_id %}{{ p.label }}{% endif %}{% endfor %}
+          {% else %}
+            Nobody killed this night
+          {% endif %}
+        {% elif e.kind == "vote_result" %}
+          {% if e.payload.eliminated_player_id %}
+            Voted out {% for p in view.players %}{% if p.id == e.payload.eliminated_player_id %}{{ p.label }}{% endif %}{% endfor %}
+          {% else %}
+            The vote did not identify the person responsible
+          {% endif %}
+        {% elif e.kind == "game_over" %}
+          Game over: win {% if e.payload.winner == "mafia" %}mafia{% else %}civilian{% endif %}
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</div>
