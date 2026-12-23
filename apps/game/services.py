@@ -11,6 +11,7 @@ from datetime import timedelta
 from collections import Counter
 from .realtime import notify_state_changed, notify_chat
 from django.core.cache import cache
+from .tasks import schedule_phase_timer
 
 
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUWXYZ23456789"
@@ -175,11 +176,6 @@ def _finish_night(game: Game) -> None:
         payload={"killed_player_id": result.killed_id}
     )
     _check_and_finish_or(game, next_phase=Phase.DAY_DISCUSSION)
-
-
-def schedule_phase_timer(game_id: int, phase_version: int, phase_ends_at) -> None:
-    # TODO
-    pass
 
 
 def _enter_phase(game:Game, phase: Phase) -> None:

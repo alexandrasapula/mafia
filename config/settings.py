@@ -128,6 +128,16 @@ CELERY_TASK_ALWAYS_EAGER = False
 CELERY_TASK_TRACK_STARTED = True
 CELERY_TIMEZONE = "UTC"
 CELERY_BROKER_TRANSPORT_OPTIONS = {"visibility_timeout": 3600}
+CELERY_BEAT_SCHEDULE = {
+    "advance-overdue": {
+        "task": "apps.game.tasks.advance_overdue_games",
+        "schedule": 10.0,
+    },
+    "cleanup-stale": {
+        "task": "apps.game.tasks.cleanup_stale_games",
+        "schedule": 86400.0,
+    },
+}
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/

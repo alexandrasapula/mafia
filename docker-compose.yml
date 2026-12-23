@@ -48,6 +48,8 @@ services:
     build: .
     command: celery -A config beat -l info
     env_file: .env
+    volumes:
+      - .:/app
     depends_on:
       db:
         condition: service_healthy
