@@ -12,6 +12,10 @@ from collections import Counter
 from .realtime import notify_state_changed, notify_chat
 from django.core.cache import cache
 from .tasks import schedule_phase_timer
+import logging
+
+
+logger = logging.getLogger(__name__)
 
 
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUWXYZ23456789"
@@ -48,6 +52,7 @@ def create_game(*, host: User) -> Game:
         else:
             raise RuntimeError("Sorry, cannot generate uniqe code")
         Player.objects.create(game=game, user=host, seat=1)
+        logger.info("game created game=%s user=%s", game.code, host.id)
     return game
 
 
@@ -70,6 +75,7 @@ def join_game(*, code:str, user: User) -> Player:
             raise AlreadyInActiveGame()
         seat = (game.players.aggregate(m=Max("seat"))["m"] or 0) + 1
         player = Player.objects.create(game=game, user=user, seat=seat)
+        logger.info("player joined game=%s user=%s", game.code, user.id)
         GameEvent.objects.create(
             game=game, 
             day_number=game.day_number, 
@@ -91,6 +97,7 @@ def leave_game(*, code: str, user: User) -> None:
         if game.phase != Phase.LOBBY:
             return
         player.delete()
+        logger.info("player left game=%s user=%s", game.code, user.id)
         earliest = game.players.select_related("user").order_by("joined_at", "id").first()
         if earliest is None:
             game.delete()
@@ -159,6 +166,7 @@ def _check_and_finish_or(game: Game, next_phase: Phase) -> None:
         _enter_phase(game, next_phase)
     else:
         _finish_game(game, winner)
+        logger.info("game finished game=%s winner=%s", game.code, winner.value)
 
 
 def _finish_night(game: Game) -> None:
@@ -189,6 +197,7 @@ def _enter_phase(game:Game, phase: Phase) -> None:
     else:
         game.phase_ends_at = None
     game.save()
+    logger.info("phase entered game=%s phase=%s version=%s", game.code, phase, game.phase_version)
     if phase in PHASE_MESSAGES:
         _post_system_message(game, PHASE_MESSAGES[phase])
     game_id = game.id
@@ -223,6 +232,7 @@ def start_game(*, code: str, user: User) -> Game:
         )
         _post_system_message(game, "The game is started")
         _enter_phase(game, Phase.NIGHT)
+        logger.info("game started game=%s user=%s players=%s", game.code, user.id, len(players))
         return game
 
 
@@ -265,6 +275,7 @@ def submit_night_action(*, code: str, user: User, target_player_id: int) -> None
                 )
         except IntegrityError:
             raise AlreadyActed() from None
+        logger.info("night action submitted game=%s user=%s", game.code, user.id)
         acted = set(NightAction.objects.filter(game=game, day_number=game.day_number).values_list("actor_id", flat=True))
         if rules.required_night_actors(_alive_roles(game)) <= acted:
             _finish_night(game)
@@ -321,6 +332,7 @@ def submit_vote(*, code: str, user: User, target_player_id: int | None) -> None:
                 )
         except IntegrityError:
             raise AlreadyActed()
+        logger.info("vote submitted game=%s user=%s", game.code, user.id)
         voted = Vote.objects.filter(game=game, day_number=game.day_number).count()
         if voted >= game.players.filter(is_alive=True).count():
             _finish_voting(game)
