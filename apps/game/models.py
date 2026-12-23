@@ -5,7 +5,7 @@ from django.utils import timezone
 
 
 class Game(models.Model):
-    code = models.CharField(6, unique=True)
+    code = models.CharField(max_length=6, unique=True)
     host = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="hosted_games")
     phase = models.CharField(max_length=20, choices=Phase.choices, default=Phase.LOBBY)
     day_number = models.PositiveSmallIntegerField(default=0)

@@ -27,6 +27,7 @@ def notify_state_changed(code: str) -> None:
         layer = get_channel_layer()
         async_to_sync(layer.group_send)(group_public(code), {"type": "state.changed"})
     except Exception:
+        logger.exception("notify_state_changed failed for game %s", code)
 
 
 def notify_chat(code, channel, message_id) -> None:

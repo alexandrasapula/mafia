@@ -234,7 +234,7 @@ def submit_night_action(*, code: str, user: User, target_player_id: int) -> None
             if target.role == Role.MAFIA:
                 raise InvalidTarget()
         elif kind == ActionKind.CHECK:
-            if target.role == player.id:
+            if target.id == player.id:
                 raise InvalidTarget()
         elif kind == ActionKind.HEAL:
             last_heal_target_id = (
@@ -311,7 +311,7 @@ def submit_vote(*, code: str, user: User, target_player_id: int | None) -> None:
                 )
         except IntegrityError:
             raise AlreadyActed()
-        voted = Vote.objects.filter(game=game, day_number=game.day_number).cout()
+        voted = Vote.objects.filter(game=game, day_number=game.day_number).count()
         if voted >= game.players.filter(is_alive=True).count():
             _finish_voting(game)
         else:

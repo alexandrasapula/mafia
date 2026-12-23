@@ -64,14 +64,14 @@ class GameConsumer(AsyncWebsocketConsumer):
                 logger.exception("group_discard failed for %s", group)
         self.joined_groups.clear()
 
-    async def recieve(self, text_data=None, bytes_data=None):
+    async def receive(self, text_data=None, bytes_data=None):
         if bytes_data or text_data is None or len(text_data) > MAX_MESSAGE_LEN:
             logger.warning("Ignored invalid websocket frame in game %s", self.code)
             return
         try:
             data = json.loads(text_data)
         except json.JSONDecodeError:
-            await self.send_toasts(BAD_REQUEST)
+            await self.send_toast(BAD_REQUEST)
             return
         if not isinstance(data, dict):
             await self.send_toast(BAD_REQUEST)
@@ -132,4 +132,5 @@ class GameConsumer(AsyncWebsocketConsumer):
         await self.send(text_data=html)
 
     async def send_toast(self, text):
-        await self.send(text_data=render_to_string("game/partials/toast.html", {"text": text}))
+        html = await sync_to_async(render_to_string)("game/partials/toast.html", {"text": text})
+        await self.send(text_data=html)

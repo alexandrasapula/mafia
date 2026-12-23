@@ -16,11 +16,14 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from .views import health 
+from .views import health
+from django.views.generic import RedirectView
 
 urlpatterns = [
+    path("", RedirectView.as_view(pattern_name="lobby:list"), name="home"),
     path('admin/', admin.site.urls),
     path("health/", health),
     path("accounts/", include("apps.accounts.urls")),
+    path("lobby/", include("apps.lobby.urls")),
     path("game/", include("apps.game.urls")),
 ]
