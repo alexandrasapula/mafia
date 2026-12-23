@@ -1,4 +1,4 @@
-from .enums import Role, Team, Phase
+from .enums import Role, Team, Phase, ChatChannel
 import random
 from collections.abc import Sequence, Mapping
 from collections import Counter
@@ -122,3 +122,27 @@ def next_phase(current: Phase) -> Phase:
 
 def required_night_actors(alive_roles: Mapping[int, Role]) -> set[int]:
     return {pid for pid, role in alive_roles.items() if role.night_action is not None}
+
+
+def can_write(channel: ChatChannel, phase: Phase, role: Role | None, is_alive: bool) -> bool:
+    if channel == ChatChannel.PUBLIC:
+        if phase in (Phase.LOBBY, Phase.FINISHED):
+            return True
+        if phase == Phase.DAY_DISCUSSION:
+            return is_alive
+        return False
+    if channel == ChatChannel.MAFIA:
+        return phase == Phase.NIGHT and is_alive and role == Role.MAFIA
+    if channel == ChatChannel.DEAD:
+        return not is_alive and phase in (Phase.NIGHT, Phase.DAY_DISCUSSION, Phase.DAY_VOTING)
+    return False
+
+
+def can_read(channel: ChatChannel, role: Role | None, is_alive: bool, phase: Phase) -> bool:
+    if channel == ChatChannel.PUBLIC:
+        return True
+    if channel == ChatChannel.MAFIA:
+        return role == Role.MAFIA
+    if channel == ChatChannel.DEAD:
+        return phase == Phase.FINISHED or not is_alive
+    return False

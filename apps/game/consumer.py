@@ -1,9 +1,9 @@
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
-from . import selectors, services
+from . import selectors, services, rules
 from .exceptions import GameNotFound, GameError, NotInGame
 from .realtime import group_public, group_user, group_mafia, group_dead
-from .enums import Role
+from .enums import Role, Phase, ChatChannel
 import logging
 import json
 from asgiref.sync import sync_to_async
@@ -39,6 +39,7 @@ class GameConsumer(AsyncWebsocketConsumer):
         await self.accept()
         await self._sync_groups()
         await self.push_state()
+        await self.push_chat_history()
 
     async def _sync_groups(self):
         user = self.scope["user"]
@@ -119,6 +120,18 @@ class GameConsumer(AsyncWebsocketConsumer):
         html = await sync_to_async(render_to_string)("game/partials/state.html", {"view": view})
         await self.send(text_data=html)
 
+    async def push_chat_history(self):
+        user = self.scope["user"]
+        def load():
+            view = selectors.get_player_view(code=self.code, user_id=user.id)
+            return selectors.get_chat_history(view.game, view.me, limit=50)
+        try:
+            messages = await database_sync_to_async(load)()
+        except (GameNotFound, NotInGame):
+            return
+        html = await sync_to_async(render_to_string)("game/partials/chat_history.html", {"messages": messages})
+        await self.send(text_data=html)
+
     async def chat_message(self, event):
         user = self.scope["user"]
         try:
@@ -126,7 +139,8 @@ class GameConsumer(AsyncWebsocketConsumer):
             view = await database_sync_to_async(selectors.get_player_view)(code=self.code, user_id=user.id)
         except (ChatMessage.DoesNotExist, GameError):
             return
-        if message.channel not in view.readable_chats:
+        role = Role(view.me.role) if view.me.role else None
+        if not rules.can_read(ChatChannel(message.channel), role, view.me.is_alive, Phase(view.phase)):
             return
         html = await sync_to_async(render_to_string)("game/partials/chat_message.html", {"message": message, "view": view})
         await self.send(text_data=html)

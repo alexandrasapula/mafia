@@ -70,4 +70,9 @@ class RateLimited(GameError):
 
 class NoNightAction(GameError):
     code = "no_night_action"
-    message = "Your role dont have night action" 
+    message = "Your role dont have night action"
+
+
+class InvalidMessage(GameError):
+    code = "invalid_message"
+    message = "Invalid message"

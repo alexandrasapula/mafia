@@ -1,20 +1,29 @@
 import secrets
 from  django.db import IntegrityError, transaction
 from apps.accounts.models import User
-from .enums import Phase, Role, EventKind, ActionKind, Team
-from .exceptions import AlreadyInActiveGame, GameNotFound, GameAlreadyStarted, GameFull, NotInGame, NotHost, NotEnoughPlayers, NoNightAction, WrongPhase, PlayerDead, InvalidTarget, AlreadyActed
-from .models import Game, Player, GameEvent, EventKind, NightAction, Vote
+from .enums import Phase, Role, EventKind, ActionKind, Team, ChatChannel
+from .exceptions import AlreadyInActiveGame, GameNotFound, GameAlreadyStarted, GameFull, NotInGame, NotHost, NotEnoughPlayers, NoNightAction, WrongPhase, PlayerDead, InvalidTarget, AlreadyActed, InvalidMessage, ChatForbidden, RateLimited
+from .models import Game, Player, GameEvent, EventKind, NightAction, Vote, ChatMessage
 from django.db.models import Max
 from . import rules
 from django.utils import timezone
 from datetime import timedelta
 from collections import Counter
-from .realtime import notify_state_changed
+from .realtime import notify_state_changed, notify_chat
+from django.core.cache import cache
 
 
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUWXYZ23456789"
 CODE_ATTEMPTS = 5
 MAX_PLAYERS = 12
+MAX_CHAT_LEN = 300
+CHAT_RATE_LIMIT = 5
+CHAT_RATE_WINDOW = 10
+PHASE_MESSAGES = {
+    Phase.NIGHT: "Night comes. The town is sleep",
+    Phase.DAY_DISCUSSION: "Day comes. Wake up",
+    Phase.DAY_VOTING: "Its vote time"
+}
 
 
 def generate_code(length: int = 6) -> str:
@@ -137,6 +146,8 @@ def _finish_game(game: Game, winner: Team) -> None:
         kind=EventKind.GAME_OVER,
         payload={"winner": str(winner.value), "roles": roles},
     )
+    winner_text = "Mafia" if winner == Team.MAFIA esle "Civilian"
+    _post_system_message(game, f"Game over. Winners: {winner_text}")
     code = game.code
     transaction.on_commit(lambda: notify_state_changed(code))
 
@@ -182,6 +193,8 @@ def _enter_phase(game:Game, phase: Phase) -> None:
     else:
         game.phase_ends_at = None
     game.save()
+    if phase in PHASE_MESSAGES:
+        _post_system_message(game, PHASE_MESSAGES[phase])
     game_id = game.id
     version = game.phase_version
     ends_at = game.phase_ends_at
@@ -212,6 +225,7 @@ def start_game(*, code: str, user: User) -> Game:
             kind=EventKind.GAME_STARTED,
             payload={"players": len(players)}
         )
+        _post_system_message(game, "The game is started")
         _enter_phase(game, Phase.NIGHT)
         return game
 
@@ -337,3 +351,47 @@ def advance_phase(*, game_id: int, expected_version: int) -> bool:
             _finish_voting(game)
         return True
 
+
+def _rate_limit(user_id: int) -> None:
+    key = f"chat:rl:{user_id}"
+    cache.add(key, 0, timeout=CHAT_RATE_WINDOW)
+    try:
+        count = cache.incr(key)
+    except ValueError:
+        cache.add(key, 1, timeout=CHAT_RATE_WINDOW)
+        count = 1
+    if count > CHAT_RATE_LIMIT:
+        raise RateLimited("Not so fast")
+
+
+def post_chat_message(*, code: str, user: User, channel: str, text: str) -> ChatMessage:
+    text = " ".join(text.split())
+    if not text:
+        raise InvalidMessage("Blank Message")
+    if len(text) > MAX_CHAT_LEN:
+        raise InvalidMessage("Too long message")
+    try: 
+        channel_enum = ChatChannel(channel)
+    except ValueError:
+        raise InvalidMessage() from None
+    with transaction.atomic():
+        game = Game.objects.filter(code=code.upper().strip()).first()
+        if game is None:
+            raise GameNotFound()
+        player = _get_player(game, user.id)
+        role = Role(player.role) if player.role else None
+        if not rules.can_write(channel_enum, Phase(game.phase), role, player.is_alive):
+            raise ChatForbidden()
+        _rate_limit(user.id)
+        message = ChatMessage.objects.create(game=game, author=player, channel=channel_enum, text=text)
+        game_code = game.code
+        message_id = message.id
+        transaction.on_commit(lambda: notify_chat(game_code, channel_enum.value, message_id))
+    return message
+
+
+def _post_system_message(game: Game, text: str) -> None:
+    message = ChatMessage.objects.create(game=game, author=None, channel=ChatChannel.PUBLIC, text=text)
+    code = game.code
+    message_id = message.id
+    transaction.on_commit(lambda: notify_chat(code, ChatChannel.PUBLIC.value, message_id))

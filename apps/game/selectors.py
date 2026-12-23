@@ -3,7 +3,7 @@ from django.utils import timezone
 from . import rules
 from .enums import ActionKind, ChatChannel, Phase, Role
 from .exceptions import GameNotFound, NotInGame
-from .models import Game, GameEvent, NightAction, Player, Vote
+from .models import Game, GameEvent, NightAction, Player, Vote, ChatMessage
 
 
 REVEAL_ROLE_ON_DEATH = True
@@ -169,3 +169,15 @@ def get_player_view(*, code: str, user_id: int) -> PlayerView:
         voted_count=voted_count,
         mafia_choices=mafia_choices,
     )
+
+
+def get_chat_history(game: Game, player: Player, limit: int = 50) -> list[ChatMessage]:
+    role = Role(player.role) if player.role else None
+    phase = Phase(game.phase)
+    readable = [
+        ch.value for ch in ChatChannel if rules.can_read(ch, role, player.is_alive, phase)
+    ]
+    messages = (
+        game.messages.filter(channel__in=readable).select_realated("author__user").order_by("-id")[:limit]
+    )
+    return list(messages)[::-1]

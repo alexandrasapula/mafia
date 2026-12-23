@@ -182,3 +182,11 @@ GAME_DURATIONS = {
     "day_discussion": env.int("GAME_DISCUSSION_SECONDS", default=100),
     "day_voting": env.int("GAME_VOTING_SECONDS", default=45),
 }
+
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": env("REDIS_CACHE_URL"),
+    }
+}
