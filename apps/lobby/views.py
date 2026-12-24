@@ -16,6 +16,8 @@ def game_list(request):
         Game.objects.filter(phase=Phase.LOBBY).annotate(n=Count("players")).select_related("host").order_by("-created_at")[:50]
     )
     templates = "lobby/partials/game_list.html" if request.htmx else "lobby/list.html"
+    if request.GET.get("notice") == "closed" and not request.htmx:
+        messages.info(request, "The room was deleted by the host")
     return render(request, templates, {"games": games})
 
 

@@ -136,7 +136,7 @@ def get_player_view(*, code: str, user_id: int) -> PlayerView:
             _card(p, p.role) for p in players if p.role == Role.MAFIA and p.id != me.id
         ]
     check_results = []
-    if my_role == Role.COMMISSAR:
+    if my_role == Role.COMMISAR:
         checks = (
             NightAction.objects.filter(game=game, actor=me, kind=ActionKind.CHECK).select_related("target").order_by("day_number")
         )
@@ -178,6 +178,13 @@ def get_chat_history(game: Game, player: Player, limit: int = 50) -> list[ChatMe
         ch.value for ch in ChatChannel if rules.can_read(ch, role, player.is_alive, phase)
     ]
     messages = (
-        game.messages.filter(channel__in=readable).select_realated("author__user").order_by("-id")[:limit]
+        game.messages.filter(channel__in=readable).select_related("author__user").order_by("-id")[:limit]
     )
     return list(messages)[::-1]
+
+
+def get_player_or_none(code: str, user_id: int) -> Player | None:
+    game = Game.objects.filter(code=code.upper().strip()).first()
+    if game is None:
+        raise GameNotFound()
+    return Player.objects.filter(game=game, user_id=user_id).first()

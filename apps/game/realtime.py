@@ -41,3 +41,11 @@ def notify_chat(code, channel, message_id) -> None:
         async_to_sync(layer.group_send)(groups[channel](code), {"type": "chat.message", "message_id": message_id})
     except Exception:
         logger.exception("notify_chat failed for game %s", code)
+
+
+def notify_game_closed(code: str) -> None:
+    try:
+        layer = get_channel_layer()
+        async_to_sync(layer.group_send)(group_public(code), {"type": "game.closed"})
+    except Exception:
+        logger.exception("notify_game_closed failed for game %s", code)

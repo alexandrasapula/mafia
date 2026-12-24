@@ -9,7 +9,7 @@ from . import rules
 from django.utils import timezone
 from datetime import timedelta
 from collections import Counter
-from .realtime import notify_state_changed, notify_chat
+from .realtime import notify_state_changed, notify_chat, notify_game_closed
 from django.core.cache import cache
 from .tasks import schedule_phase_timer
 import logging
@@ -88,23 +88,34 @@ def join_game(*, code:str, user: User) -> Player:
 
 def leave_game(*, code: str, user: User) -> None:
     with transaction.atomic():
-        game = Game.objects.select_for_update().filter(code=code.upper().strip()).first()
-        if game is None:
-            raise GameNotFound()
-        player = Player.objects.filter(game=game, user=user).first()
-        if player is None:
-            raise NotInGame()
+        game = _lock_game(code)
+        player = _get_player(game, user.id)
         if game.phase != Phase.LOBBY:
-            return
+            return WrongPhase()
         player.delete()
+        game_code = game.code
         logger.info("player left game=%s user=%s", game.code, user.id)
         earliest = game.players.select_related("user").order_by("joined_at", "id").first()
         if earliest is None:
             game.delete()
+            transaction.on_commit(lambda: notify_game_closed(game_code))
             return
         if game.host_id == user.id:
             game.host = earliest.user
             game.save(update_fields=["host"])
+        transaction.on_commit(lambda: notify_state_changed(game_code))
+
+
+def delete_game(*, code: str, user: User) -> None:
+    with transaction.atomic():
+        game = _lock_game(code)
+        if game.host_id != user.id:
+            raise NotHost()
+        if game.phase != Phase.LOBBY:
+            raise WrongPhase()
+        game_code = game.code
+        game.delete()
+        transaction.on_commit(lambda: notify_game_closed(game_code))
 
 
 def _lock_game(code: str) -> Game:
@@ -154,7 +165,7 @@ def _finish_game(game: Game, winner: Team) -> None:
         kind=EventKind.GAME_OVER,
         payload={"winner": str(winner.value), "roles": roles},
     )
-    winner_text = "Mafia" if winner == Team.MAFIA esle "Civilian"
+    winner_text = "Mafia" if winner == Team.MAFIA else "Civilian"
     _post_system_message(game, f"Game over. Winners: {winner_text}")
     code = game.code
     transaction.on_commit(lambda: notify_state_changed(code))

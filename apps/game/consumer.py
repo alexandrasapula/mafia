@@ -96,6 +96,11 @@ class GameConsumer(AsyncWebsocketConsumer):
                 if not isinstance(channel, str) or not isinstance(text, str):
                     raise ValueError
                 await database_sync_to_async(services.post_chat_message)(code=self.code, user=user, channel=channel, text=text)
+            elif action == "leave":
+                await database_sync_to_async(services.leave_game)(code=self.code, user=user)
+                await self.close(code=4411)
+            elif action == "delete":
+                await database_sync_to_async(services.delete_game)(code=self.code, user=user)
             else:
                 await self.send_toast(BAD_REQUEST)
         except (ValueError, KeyError, TypeError):
@@ -148,3 +153,6 @@ class GameConsumer(AsyncWebsocketConsumer):
     async def send_toast(self, text):
         html = await sync_to_async(render_to_string)("game/partials/toast.html", {"text": text})
         await self.send(text_data=html)
+
+    async def game_closed(self, event):
+        await self.close(code=4410)

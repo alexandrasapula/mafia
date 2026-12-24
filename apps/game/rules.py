@@ -29,7 +29,7 @@ def role_counts(n_players: int) -> dict[Role, int]:
     return {
         Role.MAFIA: mafia,
         Role.DOCTOR: doctor,
-        Role.COMMISSAR: commissar,
+        Role.COMMISAR: commissar,
         Role.CIVILIAN: n_players - mafia - doctor - commissar,
     }
 
