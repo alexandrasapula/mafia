@@ -1,17 +1,30 @@
 {% load static %}
 <!doctype html>
-<html lang="en">
+<html lang="en" data-phase="day">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Mafia{% endblock %}</title>
+  <title>{% block title %}Slay{% endblock %} · Mafia Online</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Playfair+Display:wght@700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
 
   <script src="{% static 'vendor/htmx.min.js' %}"></script>
   <script src="{% static 'vendor/htmx-ext-ws.js' %}"></script>
   <script defer src="{% static 'vendor/alpine.min.js' %}"></script>
+  {% block extra_head %}{% endblock %}
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-  {% block content %}{% endblock %}
+  {% include '_nav.html' %}
+  <main class="container">
+    {% include '_messages.html' %}
+    {% block content %}{% endblock %}
+  </main>
+  <div id="toast" aria-live="polite"></div>
   {% block scripts %}{% endblock %}
 </body>
 </html>

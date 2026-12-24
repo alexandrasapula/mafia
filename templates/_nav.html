@@ -1,0 +1,15 @@
+<nav class="nav">
+  <a class="nav__brand" href="{% url 'lobby:list' %}">Mafia</a>
+  <div>
+    {% if request.user.is_authenticated %}
+      <span class="muted">{{ request.user.label }}</span>
+      <form method="post" action="{% url 'logout' %}" style="display:inline">
+        {% csrf_token %}
+        <button class="btn btn--ghost">Log out</button>
+      </form>
+    {% else %}
+      <a href="{% url 'login' %}">Log in</a>
+      <a href="{% url 'register' %}">Sign up</a>
+    {% endif %}
+  </div>
+</nav>

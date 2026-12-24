@@ -1,21 +1,20 @@
 {% load l10n %}
-<div id="phase-panel" hx-swap-oob="true">
-  <h2>{{ view.game.get_phase_display }}</h2>
-  {% if view.game.day_number %}<p>День {{ view.game.day_number }}</p>{% endif %}
-
+<div id="phase-panel" class="card" hx-swap-oob="true"
+     x-data x-init="document.documentElement.dataset.phase = '{% if view.phase == "night" %}night{% else %}day{% endif %}'">
+  <div class="phase__title">
+    <h2>{{ view.game.get_phase_display }}</h2>
+    {% if view.game.day_number %}<span class="muted">Day {{ view.game.day_number }}</span>{% endif %}
+  </div>
   {% if view.ends_at_ms %}
-    <div x-data="{ end: {{ view.ends_at_ms|unlocalize }}, skew: {{ view.server_now_ms|unlocalize }} - Date.now(), left: 0, t: null,
-                   tick() { this.left = Math.max(0, Math.ceil((this.end - (Date.now() + this.skew)) / 1000)) },
-                   init() { this.tick(); this.t = setInterval(() => this.tick(), 250) },
-                   destroy() { clearInterval(this.t) } }">
-      <span x-text="left"></span> с
+    <div class="timer" x-data="{ end: {{ view.ends_at_ms|unlocalize }}, skew: {{ view.server_now_ms|unlocalize }} - Date.now(), left: 0, t: null,
+          tick() { this.left = Math.max(0, Math.ceil((this.end - (Date.now() + this.skew)) / 1000)) },
+          init() { this.tick(); this.t = setInterval(() => this.tick(), 250) },
+          destroy() { clearInterval(this.t) } }">
+      <span class="timer__num" x-text="left"></span> seconds left
     </div>
   {% endif %}
-  {% if view.phase == "finished" %}
-    <p>Win: {{ view.game.get_winner_display }}</p>
-  {% endif %}
-
+  {% if view.phase == "finished" %}<p class="winner">Win: {{ view.game.get_winner_display }}</p>{% endif %}
   {% if view.phase != "lobby" %}
-    <p>Your role: {{ view.me.get_role_display }}</p>
+    <div class="role role--{{ view.me.role }}">Your role: <strong>{{ view.me.get_role_display }}</strong></div>
   {% endif %}
 </div>

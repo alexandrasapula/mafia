@@ -1,0 +1,5 @@
+<div hx-swap-oob="innerHTML:#chat-log">
+  {% for message in messages %}
+    {% include "game/partials/_msg.html" %}
+  {% endfor %}
+</div>

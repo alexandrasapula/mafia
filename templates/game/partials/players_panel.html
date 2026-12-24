@@ -1,12 +1,14 @@
-<div id="players-panel" hx-swap-oob="true">
-  <ul>
+<div id="players-panel" class="card" hx-swap-oob="true">
+  <h3>Players</h3>
+  <ul class="plist">
     {% for p in view.players %}
-      <li>
-        {% if p.is_alive %}✔ {{ p.label }}{% else %}✖ <s>{{ p.label }}</s>{% endif %}
+      <li class="player{% if p.id == view.me.id %} is-me{% endif %}{% if not p.is_alive %} is-dead{% endif %}">
+        <span class="avatar" aria-hidden="true">{{ p.label|slice:":1"|upper }}</span>
+        <span class="player__name">{{ p.label }}{% if not p.is_alive %} (dead){% endif %}</span>
         {% if p.role %}
-          — {% if p.role == "mafia" %}Mafia{% elif p.role == "doctor" %}Doctor{% elif p.role == "commissar" %}Commisar{% else %}Civilians{% endif %}
+          <span class="badge badge--{{ p.role }}">{% if p.role == "mafia" %}Mafia{% elif p.role == "doctor" %}Doctor{% elif p.role == "commissar" %}Commissar{% else %}Civilian{% endif %}</span>
         {% endif %}
-        {% for m in view.mafia_mates %}{% if m.id == p.id %}(союзник){% endif %}{% endfor %}
+        {% for m in view.mafia_mates %}{% if m.id == p.id %}<span class="badge badge--mafia">Ally</span>{% endif %}{% endfor %}
       </li>
     {% endfor %}
   </ul>

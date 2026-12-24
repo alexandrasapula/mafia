@@ -1,9 +1,13 @@
 {% extends "base.html" %}
-
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/room.css' %}">{% endblock %}
 {% block content %}
-  <h1>Join the room {{ game.code }}</h1>
-  <form method="post" action="/game/{{ game.code }}/join/">
+<div class="card join">
+  <h1>Room {{ game.code }}</h1>
+  <p class="muted">There is a free seat at this table.</p>
+  <form method="post" action="{% url 'game:join' game.code %}">
     {% csrf_token %}
-    <button type="submit">Join the room</button>
+    <button class="btn" type="submit">Join the room</button>
   </form>
+</div>
 {% endblock %}

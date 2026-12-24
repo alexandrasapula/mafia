@@ -1,0 +1,34 @@
+.hero{display:flex;justify-content:space-between;align-items:center;gap:2rem;margin-top:1.5rem;
+  padding:2.5rem 3rem;border-radius:28px;color:#fff;overflow:hidden;
+  background:linear-gradient(125deg,var(--pink-600),var(--pink-700) 45%,var(--plum-900));box-shadow:var(--shadow)}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem)}
+.hero p{margin:0;max-width:32ch;color:var(--pink-100);font-size:1.1rem}
+
+.fan{display:flex;padding:1rem 1.5rem}
+.fan span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;
+  width:96px;height:140px;margin-left:-22px;border:5px solid #fff;border-radius:12px;
+  font-weight:800;font-size:.8rem;box-shadow:0 8px 20px rgba(0,0,0,.3);transform-origin:bottom center}
+.fan b{font-size:2.4rem;line-height:1}
+.fan span:nth-child(1){margin:0;transform:rotate(-15deg);background:var(--plum-950);color:var(--pink-300)}
+.fan span:nth-child(2){transform:rotate(-5deg) translateY(-8px);background:var(--mint);color:#08301f}
+.fan span:nth-child(3){transform:rotate(5deg) translateY(-8px);background:var(--lav);color:#fff}
+.fan span:nth-child(4){transform:rotate(15deg);background:var(--pink-200);color:var(--plum-900)}
+
+.rooms{margin-top:2.5rem}
+.rooms h2{margin-bottom:1rem}
+.room-card{min-height:96px;border-width:2px}
+.room-card strong{font-family:var(--font-head);font-size:1.25rem;overflow-wrap:anywhere}
+.empty{padding:3rem 1rem;text-align:center;border:2px dashed var(--pink-300);border-radius:24px;background:var(--surface)}
+.empty p{margin:0}
+
+@media (max-width:700px){
+  .hero{flex-direction:column;text-align:center;padding:2rem 1rem}
+  .fan span{width:68px;height:100px;margin-left:-14px}
+  .fan b{font-size:1.6rem}
+  .fan{font-size:.8rem}
+}
+.hero__create{margin-top:1.5rem;padding:.8rem 1.8rem;background:#fff;color:var(--pink-700)}
+.hero__create:hover{background:var(--pink-100)}
+.fan span{font-size:.7rem}
+.fan span:nth-child(3){padding-right:14px}
+.lobby-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}

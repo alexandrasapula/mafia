@@ -1,11 +1,12 @@
-<div id="event-log" hx-swap-oob="true">
+<div id="event-log" class="card events" hx-swap-oob="true">
+  <h3>What happened</h3>
   <ul>
     {% for e in view.events %}
       <li>
         {% if e.kind == "player_joined" %}
-          Player №{{ e.payload.seat }} enter the room
+          Player №{{ e.payload.seat }} entered the room
         {% elif e.kind == "game_started" %}
-          The game is start
+          The game has started
         {% elif e.kind == "night_result" %}
           {% if e.payload.killed_player_id %}
             Killed in night {% for p in view.players %}{% if p.id == e.payload.killed_player_id %}{{ p.label }}{% endif %}{% endfor %}

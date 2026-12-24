@@ -1,0 +1,17 @@
+<div class="auth__night">
+  <button type="button" class="auth__switcher" onclick="var r=document.documentElement;r.dataset.phase=r.dataset.phase==='day'?'night':'day'">
+    <span class="auth__day">Night</span><span class="auth__dark">Day</span>
+  </button>
+  <h2><span class="auth__day">The city wakes up</span><span class="auth__dark">The city falls asleep</span></h2>
+  <p>Take a seat at the table and find out who you are.</p>
+  <div class="auth__roles">
+    <span class="badge badge--mafia">Mafia</span>
+    <span class="badge badge--doctor">Doctor</span>
+    <span class="badge badge--commissar">Commissar</span>
+    <span class="badge badge--civilian">Civilian</span>
+  </div>
+</div>
+<script>
+  (function(){var h=new Date().getHours();
+    document.documentElement.dataset.phase = h>=7 && h<19 ? 'day' : 'night';})();
+</script>

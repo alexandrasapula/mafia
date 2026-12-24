@@ -1,15 +1,27 @@
-{% extends "base.html" %}
-
-{% block title %}Лобби{% endblock %}
-
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Lobby{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/lobby.css' %}">{% endblock %}
 {% block content %}
-  <h1>Lobby</h1>
-  <p>Hi, {{ request.user.label }}!</p>
+<section class="hero">
+  <div>
+    <h1>Hi, {{ request.user.label }}!</h1>
+    <p>Pick a table, keep a straight face and trust no one.</p>
+    <form method="post" action="{% url 'lobby:create' %}">
+      {% csrf_token %}
+      <button class="btn hero__create" type="submit">Create room</button>
+    </form>
+  </div>
+  <div class="fan" aria-hidden="true">
+    <span><b>♠</b>Mafia</span>
+    <span><b>♣</b>Doctor</span>
+    <span><b>♦</b>Commissar</span>
+    <span><b>♥</b>Civilian</span>
+  </div>
+</section>
 
+<section class="rooms">
+  <h2>Open rooms</h2>
   {% include "lobby/partials/game_list.html" %}
-
-  <form method="post" action="{% url 'logout' %}">
-    {% csrf_token %}
-    <button type="submit">Logout</button>
-  </form>
+</section>
 {% endblock %}

@@ -1,0 +1,5 @@
+<p class="msg msg--{{ message.channel }}{% if not message.author %} msg--system{% endif %}">
+  <time>{{ message.created_at|time:"H:i" }}</time>
+  {% if message.author %}<span class="msg__author">{{ message.author.user.label }}:</span>{% endif %}
+  {{ message.text }}
+</p>

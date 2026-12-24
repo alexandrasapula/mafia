@@ -1,45 +1,80 @@
-<div id="action-panel" hx-swap-oob="true">
+<div id="action-panel" class="card" hx-swap-oob="true">
   {% if view.phase == "lobby" %}
     {% if view.me.user_id == view.game.host_id %}
       <form ws-send>
         <input type="hidden" name="action" value="start">
-        <button type="submit" {% if view.players|length < 5 %}disabled{% endif %}>Start</button>
+        <p class="muted">Players: {{ view.players|length }}/12. You need at least 5.</p>
+        <button class="btn" type="submit" {% if view.players|length < 5 %}disabled{% endif %}>Start game</button>
       </form>
+    {% else %}
+      <p class="wait">Waiting for the host to start.</p>
     {% endif %}
 
+    <div class="room-actions">
+      <form ws-send>
+        <input type="hidden" name="action" value="leave">
+        <button class="btn btn--ghost" type="submit">Leave room</button>
+      </form>
+
+      {% if view.me.user_id == view.game.host_id %}
+        <form ws-send x-data="{ ask: false }">
+          <input type="hidden" name="action" value="delete">
+          <button class="btn btn--ghost" type="button" x-show="!ask" @click="ask = true">Delete room</button>
+          <button class="btn" type="submit" x-show="ask" x-cloak>Really delete?</button>
+        </form>
+      {% endif %}
+    </div>
   {% elif view.phase == "night" %}
     {% if view.can_act %}
+      <div class="targets">
       {% for t in view.targets %}
         <form ws-send>
           <input type="hidden" name="action" value="night_action">
           <input type="hidden" name="target" value="{{ t.id }}">
-          <button type="submit">{{ t.label }}</button>
+          <button class="btn btn--target" type="submit">{{ t.label }}</button>
         </form>
       {% endfor %}
+      </div>
     {% elif not view.me.is_alive or view.me.role == "civilian" %}
-      <p>You just watch</p>
+      <p class="wait">You just watch</p>
     {% else %}
-      <p>You made the choice</p>
+      <p class="wait">You made the choice</p>
     {% endif %}
 
   {% elif view.phase == "day_voting" %}
     {% if view.can_act %}
+      <div class="targets">
       {% for t in view.targets %}
         <form ws-send>
           <input type="hidden" name="action" value="vote">
           <input type="hidden" name="target" value="{{ t.id }}">
-          <button type="submit">{{ t.label }}</button>
+          <button class="btn btn--target" type="submit">{{ t.label }}</button>
         </form>
       {% endfor %}
+      </div>
       <form ws-send>
         <input type="hidden" name="action" value="vote">
         <input type="hidden" name="target" value="">
-        <button type="submit">Abstain</button>
+        <button class="btn btn--ghost" type="submit">Abstain</button>
       </form>
     {% elif not view.me.is_alive %}
-      <p>You just watch</p>
+      <p class="wait">You just watch</p>
     {% else %}
-      <p>Your vote is accept</p>
+      <p class="wait">Your vote is accepted</p>
     {% endif %}
+  {% elif view.phase == "day_discussion" %}
+    <p class="wait">Talk it over in the chat.</p>
+  {% elif view.phase == "finished" %}
+    <a class="btn" href="{% url 'lobby:list' %}">Back to lobby</a>
   {% endif %}
+  {% if view.check_results %}
+    <ul class="checks">
+        {% for c in view.check_results %}
+        <li>Night {{ c.day_number }}:
+            {% for p in view.players %}{% if p.id == c.target_id %}{{ p.label }}{% endif %}{% endfor %}
+            — {% if c.is_mafia %}<strong>mafia</strong>{% else %}not mafia{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
 </div>

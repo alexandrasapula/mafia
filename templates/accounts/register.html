@@ -1,13 +1,17 @@
-{% extends "base.html" %}
-
+{% extends 'base.html' %}
+{% load static %}
 {% block title %}Sign up{% endblock %}
-
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
 {% block content %}
-  <h1>Sign up</h1>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Sign up</button>
-  </form>
-  <p><a href="{% url 'login' %}">You alreadu have account? Log in</a></p>
+<section class="auth">
+  {% include 'registration/_night.html' %}
+  <div class="auth__form">
+    <h1>Sign up</h1>
+    <form method="post">
+      {% include 'registration/_fields.html' %}
+      <button class="btn" type="submit">Create account</button>
+    </form>
+    <p class="auth__switch">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+  </div>
+</section>
 {% endblock %}

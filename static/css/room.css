@@ -1,0 +1,82 @@
+.room__head h1{margin:1rem 0}
+.wait{color:var(--muted);margin:0}
+.join{max-width:420px;margin:3rem auto;text-align:center;padding:2.5rem}
+
+.room{display:grid;gap:1rem;align-items:start;grid-template-columns:260px 1fr 340px}
+.room__main{display:grid;gap:1rem}
+
+.phase__title{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.timer{display:flex;align-items:center;gap:.75rem;margin-top:.75rem}
+.timer__num{min-width:2.5ch;font-weight:800;font-variant-numeric:tabular-nums}
+
+.role{margin-top:.75rem;padding:.6rem .9rem;border-radius:var(--radius-sm);background:var(--surface-2);
+  border-left:6px solid var(--rc,var(--pink-500))}
+.role--mafia{--rc:var(--pink-700)} .role--doctor{--rc:var(--mint)}
+.role--commissar{--rc:var(--lav)} .role--civilian{--rc:var(--pink-500)}
+.winner{
+  margin:.75rem 0 0;padding:.6rem 1rem;
+  font-size:1.35rem;font-weight:800;text-align:center;
+  color:var(--gold);
+  background:var(--surface-2);
+  border:2px solid var(--gold);
+  border-radius:var(--radius-sm);
+  box-shadow:0 0 18px var(--win-glow);
+}
+
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.player{display:flex;align-items:center;gap:.6rem;padding:.4rem .6rem;border-radius:var(--radius-sm);
+  background:var(--surface-2)}
+.player.is-me{outline:2px solid var(--accent)}
+.player.is-dead{opacity:.55;filter:grayscale(.8)}
+.player.is-dead .player__name{text-decoration:line-through}
+.player__name{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-weight:800;
+  color:#fff;background:linear-gradient(135deg,var(--pink-400),var(--pink-600))}
+
+.targets{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.btn--target{width:100%;background:var(--surface-2);color:var(--text);box-shadow:none;border:2px solid var(--border)}
+.btn--target:hover{background:var(--accent);color:var(--on-accent)}
+.checks{list-style:none;padding:0;margin:1rem 0 0}
+
+.events ul{margin:0;padding-left:1.1rem}
+.events li{margin:.25rem 0}
+
+.chat{display:flex;flex-direction:column;height:520px}
+.chat__box{display:flex;flex-direction:column;flex:1;min-height:0}
+.chat__log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:.4rem;padding:.25rem}
+.chat__log p{margin:0}
+.chat__form{display:grid;grid-template-columns:1fr auto;gap:.5rem;margin-top:.75rem}
+.chat__form input{min-width:0;padding:.5rem .7rem}
+.chat__form .btn{padding:.5rem 1rem}
+
+.msg{padding:.4rem .7rem;border-radius:var(--radius-sm);background:var(--surface-2);word-break:break-word}
+.msg--mafia{border-left:4px solid var(--pink-700)}
+.msg--dead{border-left:4px solid var(--muted);font-style:italic}
+.msg__author{font-weight:800;margin-right:.35rem}
+.msg time{float:right;margin-left:.5rem;font-size:.75rem;color:var(--muted)}
+.msg--system{text-align:center;color:var(--muted);background:transparent}
+
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:2px solid var(--border);margin-bottom:.5rem}
+.tabs label{position:relative;text-align:center;cursor:pointer}
+.tabs label.has-new span::after{
+  content:"";display:inline-block;width:8px;height:8px;margin-left:.4rem;
+  border-radius:50%;background:var(--accent);vertical-align:middle;
+}
+.tabs input{position:absolute;opacity:0}
+.tabs span{display:block;padding:.5rem;font-weight:800;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs input:checked+span{color:var(--accent);border-bottom-color:var(--accent)}
+.tabs input:focus-visible+span{outline:3px solid var(--pink-400)}
+.chat__box:has([value=public]:checked) .msg:not(.msg--public),
+.chat__box:has([value=mafia]:checked) .msg:not(.msg--mafia),
+.chat__box:has([value=dead]:checked) .msg:not(.msg--dead){display:none}
+
+@media (max-width:900px){
+  .room{grid-template-columns:1fr}
+  .chat{height:360px}
+  .targets{grid-template-columns:1fr 1fr}
+}
+.room__main .card:empty{display:none}
+.room-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+[x-cloak]{display:none!important}
+
+.targets+form{margin-top:.75rem}

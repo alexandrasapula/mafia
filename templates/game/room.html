@@ -1,43 +1,64 @@
 {% extends "base.html" %}
-
+{% load static %}
 {% block title %}Room {{ game.code }}{% endblock %}
-
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/room.css' %}">{% endblock %}
 {% block content %}
 <div hx-ext="ws" ws-connect="/ws/game/{{ game.code }}/">
-  <h1>Room {{ game.code }}</h1>
-
-  <div id="toast"></div>
-
-  <div id="phase-panel"></div>
-  <div id="players-panel"></div>
-  <div id="action-panel"></div>
-  <div id="event-log"></div>
-
-  <div id="chat-log"></div>
-  <form id="chat-form" ws-send hx-on::ws-after-send="this.reset()">
-    <input type="hidden" name="action" value="chat">
-    <select name="channel">
-      <option value="public">Public</option>
-      <option value="mafia">Mafia</option>
-      <option value="dead">Dead</option>
-    </select>
-    <input type="text" name="text" maxlength="300" autocomplete="off">
-    <button type="submit">Send</button>
-  </form>
+  <div class="room__head"><h1>Room {{ game.code }}</h1></div>
+  <div class="room">
+    <div id="players-panel" class="card"><h3>Players</h3><p class="wait">Connecting…</p></div>
+    <div class="room__main">
+      <div id="phase-panel" class="card"><p class="wait">Connecting…</p></div>
+      <div id="action-panel" class="card"></div>
+      <div id="event-log" class="card events"></div>
+    </div>
+    <section class="card chat">
+      <form id="chat-form" class="chat__box" ws-send hx-on::ws-after-send="this.text.value = ''">
+        <input type="hidden" name="action" value="chat">
+        <div class="tabs" role="radiogroup" aria-label="Channel">
+          <label><input type="radio" name="channel" value="public" checked><span>Public</span></label>
+          <label><input type="radio" name="channel" value="mafia"><span>Mafia</span></label>
+          <label><input type="radio" name="channel" value="dead"><span>Dead</span></label>
+        </div>
+        <div id="chat-log" class="chat__log"></div>
+        <div class="chat__form">
+          <input class="input" type="text" name="text" maxlength="300" autocomplete="off" aria-label="Message" placeholder="Message">
+          <button class="btn" type="submit">Send</button>
+        </div>
+      </form>
+    </section>
+  </div>
 </div>
 {% endblock %}
-
 {% block scripts %}
 <script>
+  var log = document.getElementById("chat-log");
+  var form = document.getElementById("chat-form");
+  function markUnread(channel) {
+  var input = form.querySelector('input[name="channel"][value="' + channel + '"]');
+  if (input && !input.checked) input.closest("label").classList.add("has-new");
+  }
+  new MutationObserver(function (records) {
+    log.scrollTop = log.scrollHeight;
+    records.forEach(function (r) {
+      var added = Array.prototype.filter.call(r.addedNodes, function (n) { return n.nodeType === 1; });
+      if (added.length !== 1) return;  // пачка сообщений это история, точку не ставим
+      var m = added[0].className.match(/msg--(public|mafia|dead)/);
+      if (m) markUnread(m[1]);
+    });
+  }).observe(log, {childList: true});
+
+  form.addEventListener("change", function (e) {
+    log.scrollTop = log.scrollHeight;
+    if (e.target.name === "channel") e.target.closest("label").classList.remove("has-new");
+  });
   document.body.addEventListener("htmx:wsClose", function (e) {
     var code = e.detail.event && e.detail.event.code;
-    if (code === 4401) {
-      window.location.href = "{% url 'login' %}";
-    } else if (code === 4403) {
-      window.location.href = "{% url 'game:room' game.code %}";
-    } else if (code === 4404) {
-      window.location.href = "{% url 'lobby:list' %}";
-    }
+    if (code === 4401) window.location.href = "{% url 'login' %}";
+    else if (code === 4403) window.location.href = "{% url 'game:room' game.code %}";
+    else if (code === 4404) window.location.href = "{% url 'lobby:list' %}";
+    else if (code === 4410) window.location.href = "{% url 'lobby:list' %}?notice=closed";
+    else if (code === 4411) window.location.href = "{% url 'lobby:list' %}";
   });
 </script>
 {% endblock %}

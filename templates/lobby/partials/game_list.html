@@ -3,14 +3,22 @@
      hx-trigger="every 5s"
      hx-swap="outerHTML">
   {% if games %}
-    <ul>
+    <div class="lobby-grid">
       {% for game in games %}
-        <li>
-          Room {{ game.code }} · Host: {{ game.host.label }} · Players: {{ game.n }}/12
-        </li>
+        <article class="card room-card">
+          <div>
+            <strong>Room {{ game.code }}</strong>
+            <div class="muted">Host: {{ game.host.label }}</div>
+          </div>
+          <span class="badge" aria-label="Players: {{ game.n }} of 12">{{ game.n }}/12</span>
+          <a class="btn" href="{% url 'game:room' game.code %}">Join</a>
+        </article>
       {% endfor %}
-    </ul>
+    </div>
   {% else %}
-    <p>No open rooms yet</p>
+    <div class="empty">
+      <h3>No open rooms yet</h3>
+      <p class="muted">New tables will show up here.</p>
+    </div>
   {% endif %}
 </div>
